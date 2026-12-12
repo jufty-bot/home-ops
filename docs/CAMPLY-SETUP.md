@@ -19,6 +19,27 @@ Authentication uses `CAMPLY_AUTH_MODE: session`. Log in with your configured `CA
 External Secrets synchronizes these values into `camply-home-ops` in the `camply` namespace.
 Reloader automatically restarts the deployments when secrets change in 1Password.
 
+## Android push relay
+
+The backend uses the Firebase-enabled `latest-push-bridge` image and serves the relay at
+`https://camply.rocks`. The configured Android Firebase app ID belongs to the `camply-b0957`
+project. Before applying this deployment, ensure the image has been published by camply-web,
+register `com.juftin.camply` with Firebase App Check using Play Integrity, and link the same
+Google Cloud project in Play Console. Follow Firebase's App Check guidance for the signing
+fingerprints and distribution channels.
+
+Create a separate 1Password **Secure Note** item named `camply-firebase` in the **homelab**
+vault with `SERVICE_ACCOUNT_JSON` containing the Firebase service-account credential JSON.
+Grant that service identity Firebase Cloud Messaging send and Firebase App Check Token Verifier
+permissions. External Secrets syncs it to `camply-firebase`, and only the backend container
+mounts it. Keep this credential out of Git and do not put it in the Android client configuration.
+The existing persistent Valkey instance stores relay registrations.
+
+In the camply-web repository, configure the Android signing and Firebase Actions secrets described
+in the [mobile setup guide](https://github.com/juftin/camply-web/blob/main/docs/development/MOBILE.md#connect-the-android-firebase-app).
+The bridge URL is `https://camply.rocks`. Verify a signed Android build can register and receive a
+test notification after the relay and Firebase configuration are in place.
+
 ## ntfy Notifications
 
 The chart's shared `env` settings configure both the API and notification workers with

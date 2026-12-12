@@ -12,4 +12,12 @@ helmCharts:
       - gateway.networking.k8s.io/v1/HTTPRoute
 resources:
   - ./externalsecret.yaml
+  - ./firebase-externalsecret.yaml
   - ./pvc.yaml
+patches:
+  - path: ./firebase-credentials-patch.yaml
+    target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: camply-backend
